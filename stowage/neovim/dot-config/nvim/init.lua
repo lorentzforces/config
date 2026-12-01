@@ -307,7 +307,7 @@ util.options.statusline =
 	..' %=%c%V on %l/%L'
 
 util.options.termguicolors = true
-vim.cmd('colorscheme narcissus')
+vim.cmd('colorscheme narcissus-lua')
 
 -- filetype registration
 vim.filetype.add({
