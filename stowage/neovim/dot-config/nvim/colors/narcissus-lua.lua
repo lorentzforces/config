@@ -182,8 +182,10 @@ local hl_config = {
 
 	-- treesitter java
 	["@constant.builtin.java"] = { link = "Builtin" },
-	["@type.builtin.java"] = { link = "Builtin" },
 	["@variable.builtin.java"] = { link = "Builtin" },
+	-- e.g. 'var'
+	["@type.builtin.java"] = { link = "Keyword" },
+	["@keyword.import.java"] = { link = "PreProc" },
 
 	-- treesitter javascript
 	["@constant.builtin.javascript"] = { link = "Builtin" },
