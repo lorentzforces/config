@@ -30,18 +30,24 @@ The first/only argument is interpreted as follows:
 
 ${BOLD}${BLACK}OPTIONS${RESET}
 
--h or --help
+${BLACK}-h${RESET} or ${BLACK}--help${RESET}
 Print this help message.
 
---trunk
+${BLACK}--trunk${RESET}
 Instead of the current commit, shows commits which are ancestors of the revision specified by
 'trunk()' in jujutsu.
+Overrides ${BLACK}--revisions${RESET}.
 
---jj-fileset
+${BLACK}-r [REVSET]${RESET} or ${BLACK}--revisions [REVSET]${RESET}
+Instead of ancestors of the current commit, shows commits specified by the given jujutsu revset.
+(see: ${BLACK}jj help -k revsets${RESET} )
+Overrides ${BLACK}--trunk${RESET}.
+
+${BLACK}--jj-fileset${RESET}
 Instead of doing any of the above treatment of the first argument, pass it literally through to
 jujutsu as a fileset specifier. (see: ${BLACK}jj help -k filesets${RESET} )
 
---debug
+${BLACK}--debug${RESET}
 Print debug information as the script runs. Will show full text of invoked jj command.
 EOF
 	}
@@ -55,7 +61,7 @@ main() {
 		return 1
 	fi
 
-	local use_jj_fileset_syntax='' from_trunk=''
+	local use_jj_fileset_syntax='' revset='::@'
 	while true && (($# > 0)); do
 		case $1 in
 		-h | --help)
@@ -63,8 +69,12 @@ main() {
 			exit 1
 			;;
 		--trunk)
-			from_trunk='yes'
+			revset='::trunk()'
 			shift
+			;;
+		-r | --revisions)
+			revset="$2"
+			shift 2
 			;;
 		--jj-fileset)
 			use_jj_fileset_syntax='yes'
@@ -98,12 +108,8 @@ main() {
 	fi
 
 	local jj_command='jj log --no-graph --no-pager --color always'
-	jj_command+=" --template 'personal_log_oneline(self)'"
-	if [[ -n "$from_trunk" ]]; then
-		jj_command+=" --revisions '::trunk()'"
-	else
-		jj_command+=" --revisions '::@'"
-	fi
+	jj_command+=" --template 'personal_log_oneline'"
+	jj_command+=" --revisions '${revset}'"
 
 	if [[ -n "$fileset" ]]; then
 		jj_command+=" '$fileset'"
