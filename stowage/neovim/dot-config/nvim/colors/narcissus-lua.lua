@@ -206,7 +206,7 @@ local hl_config = {
 
 	-- treesitter markdown
 	["@markup.link.url.markdown_inline"] = { link = "PreProc" },
-	["@markup.list.markdown"] = { link = "Builtin" },
+	["@markup.list.markdown"] = { link = "Keyword" },
 	["@punctuation.special.markdown"] = { fg = bright_black, bold = true },
 	["@markup.quote.markdown"] = { fg = bright_white },
 
