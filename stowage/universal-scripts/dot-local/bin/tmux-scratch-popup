@@ -2,22 +2,70 @@
 set -u
 
 # Handles a toggle-able popup window / scratch space.
-# Popup windows are all under a special tmux session called "popup," where each scratch space has
-# a window corresponding to its name.
 
-SCRATCH_NAME=${1:-}
+SCRATCH_DIR='/tmp/tmux-scratch'
+SCRATCH_SESSION='scratch'
 
 main() {
-	>&2 echo "not implemented atm"
+	local scratch_name=${1:-}
+	if [[ -z "$scratch_name" ]]; then
+		_ltz_print_error 'No scratch target specified'
+		return 1
+	fi
 
-	# TODO: if the popup session does not exist, create it
-	# TODO: if the desired scratch window doesn't exist, create it
-	# TODO: if the desired scratch window is the current one and it is a popup, toggle the popup off
-	#       and take no further action
-	# TODO: if the desired scratch window ISN'T the current one and it IS a popup, toggle the popup off
-	# TODO: open the desired scratch window in the popup
-	#
-	# configuration: each scratch window has a name and a command it runs when first created
-	# TODO: figure out how to store this config
+	mkdir -p "$SCRATCH_DIR"
+
+	local existing_sessions='' session_exists=''
+	existing_sessions=${ 2>/dev/null tmux list-sessions -F '#{session_name}' ;}
+	while IFS="" read -r line; do
+		if [[ "$line" == "$SCRATCH_SESSION" ]]; then
+			session_exists="$line"
+			break
+		fi
+	done <<< "$existing_sessions"
+
+	if [[ -z "$session_exists" ]]; then
+		tmux new-session -d -s "$SCRATCH_SESSION" -n "shell" -c "$SCRATCH_DIR"
+		tmux set -t "$SCRATCH_SESSION" status off
+	fi
+
+	local existing_windows='' window_exists=''
+	existing_windows=${ 2>/dev/null tmux list-windows -t "$SCRATCH_SESSION" -F '#{window_name}' ;}
+	while IFS="" read -r line; do
+		if [[ "$line" == "$scratch_name" ]]; then
+			window_exists="$line"
+			break
+		fi
+	done <<< "$existing_windows"
+
+
+	local window_cmd=()
+	case "$scratch_name" in
+		"notes")
+			window_cmd+=("$EDITOR" "notes.md")
+			;;
+		"qalc")
+			window_cmd+=('qalc')
+			;;
+		"shell")
+			window_cmd+=()
+			;;
+		*)
+			_ltz_print_error "Unknown scratch name: ${scratch_name}"
+			return 1
+			;;
+	esac
+
+	if [[ -z "$window_exists" ]]; then
+		tmux new-window -d -t "${SCRATCH_SESSION}:" -n "$scratch_name" \
+			-c "$SCRATCH_DIR" \
+			"${window_cmd[@]}"
+	fi
+
+	local popup_cmd=('env' '-u' 'TMUX' 'tmux' 'attach-session')
+	popup_cmd+=('-t' "$SCRATCH_SESSION:$scratch_name")
+	local popup_title="${scratch_name} [SCRATCH]   <LEADER>-d TO DETACH FROM POPUP"
+	tmux display-popup -T "$popup_title" -E \
+		env -u TMUX tmux attach-session -t "$SCRATCH_SESSION:$scratch_name"
 }
-main
+main "$@"

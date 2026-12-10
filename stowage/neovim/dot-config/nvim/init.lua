@@ -33,10 +33,7 @@ require('lazy').setup({
 		{ 'nvim-treesitter/nvim-treesitter', branch = 'main', build = ':TSUpdate', lazy = false },
 		'neovim/nvim-lspconfig',
 		'mfussenegger/nvim-jdtls',
-		-- 'towolf/vim-helm',
 		{ 'shortcuts/no-neck-pain.nvim', version = "*" },
-		-- TODO: debugging on dev branch, this is still broken for some reason for manpages
-		-- { 'shortcuts/no-neck-pain.nvim', branch = 'feat/integrations' },
 		{
 			'ovk/endec.nvim',
 			event = 'VeryLazy',
